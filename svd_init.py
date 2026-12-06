@@ -48,7 +48,7 @@ def initialize_lora_layer(weights, rank, mode="min"):
         raise ValueError("Unknown mode!")
 
     scaling = lora_alpha / rank
-    S_select /= scaling  # 这里增加scaling后，可以允许lora_alpha和lora_rank不一致
+    S_select /= scaling  # Apply scaling so lora_alpha and lora_rank may differ
     S_sqrt = torch.sqrt(S_select)
     B = U_select @ torch.diag(S_sqrt)
     A = torch.diag(S_sqrt) @ V_select
@@ -64,7 +64,7 @@ def move_lora_file(SAVE_PATH):
     lora_path = os.path.join(target_path, 'lora')
     os.makedirs(lora_path, exist_ok=True)
 
-    # 移动文件到 'lora' 目录
+    # Move files into the 'lora' directory
     files_to_move = ['adapter_config.json', 'adapter_model.bin']
     for file_name in files_to_move:
         src_file = os.path.join(target_path, file_name)
@@ -168,16 +168,16 @@ def svd_tailor_and_save(args):
 
 import argparse
 
-# 创建 ArgumentParser 对象
+# Create ArgumentParser
 parser = argparse.ArgumentParser(description="argparse for parallel svd tailor")
 
-# 添加参数
+# Add arguments
 parser.add_argument("mode", type=str, help="svd mode", default="min")
 parser.add_argument("svd_rank", type=int, help="An integer number",default=64)
 parser.add_argument("model_path",type=str, help="base model path for svd tailor", default="/data/xzg/models/meta-llama/Llama-2-7b-hf")
 parser.add_argument("save_path",type=str, help="save model path for svd tailor", default="/data/whq/projects/svd_lora/svd_init_models")
 parser.add_argument("hyper_param_type",type=str, help="hyper param type", default="llm-adapters")
-# 解析命令行输入
+# Parse CLI args
 args = parser.parse_args()
 
 
